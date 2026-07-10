@@ -93,7 +93,11 @@ async function createEntry(pane: Pane): Promise<TermEntry> {
  * created once per pane id and survive React unmounts (workspace switches,
  * maximize) — only destroyPane() tears them down.
  */
-export function useTerminal(pane: Pane, mountRef: React.RefObject<HTMLDivElement | null>) {
+export function useTerminal(
+  pane: Pane,
+  mountRef: React.RefObject<HTMLDivElement | null>,
+  gen = 0
+) {
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
@@ -131,7 +135,12 @@ export function useTerminal(pane: Pane, mountRef: React.RefObject<HTMLDivElement
       if (attached && attached.host.parentElement === el) el.removeChild(attached.host);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pane.id]);
+  }, [pane.id, gen]);
+}
+
+/** Focus the xterm of a pane (no-op if it isn't created yet). */
+export function focusTerminal(id: string): void {
+  cache.get(id)?.then((e) => e.term.focus()).catch(() => {});
 }
 
 /** Kill PTY, dispose terminal, forget cache (user closed the pane). */

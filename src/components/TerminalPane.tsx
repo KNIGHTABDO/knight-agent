@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { Pane } from "../types";
 import { useStore } from "../state/store";
-import { useTerminal } from "../hooks/useTerminal";
+import { destroyPane, useTerminal } from "../hooks/useTerminal";
 import PaneHeader from "./PaneHeader";
 import StatusRobot from "./StatusRobot";
 import InputBar from "./InputBar";
@@ -22,11 +22,19 @@ function capitalize(s: string): string {
 
 export default function TerminalPane({ pane }: TerminalPaneProps) {
   const focused = useStore((s) => s.focusedPaneId) === pane.id;
+  const broadcast = useStore((s) => s.broadcast);
   const mountRef = useRef<HTMLDivElement>(null);
-  useTerminal(pane, mountRef);
+  const [gen, setGen] = useState(0);
+  useTerminal(pane, mountRef, gen);
 
   function handleMouseDown() {
     useStore.getState().setFocusedPane(pane.id);
+  }
+
+  async function restart() {
+    await destroyPane(pane.id);
+    useStore.getState().setPaneStatus(pane.id, "idle");
+    setGen((g) => g + 1);
   }
 
   return (
@@ -47,11 +55,25 @@ export default function TerminalPane({ pane }: TerminalPaneProps) {
           </div>
         </div>
       </div>
-      <div className="pane-term-mount" data-pane-id={pane.id} ref={mountRef} />
+      <div className="pane-term-wrap">
+        <div className="pane-term-mount" data-pane-id={pane.id} ref={mountRef} />
+        {pane.status === "exited" && (
+          <div className="pane-restart-overlay">
+            <button className="pane-restart-btn" onClick={() => void restart()}>
+              ⟳ Restart {pane.agent ?? "shell"}
+            </button>
+          </div>
+        )}
+      </div>
       <InputBar pane={pane} />
       <div className="pane-footer">
-        <span className="pane-footer-hint">
-          auto mode on (shift+tab to cycle) — for agents
+        <span
+          className="pane-footer-hint"
+          style={broadcast ? { color: "var(--focus)" } : undefined}
+        >
+          {broadcast
+            ? "⇶ broadcast on — prompt goes to all panes"
+            : "auto mode on (shift+tab to cycle) — for agents"}
         </span>
         <span className="pane-effort-chip">
           <span className="pane-effort-dot" />

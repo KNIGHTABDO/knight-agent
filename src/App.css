@@ -45,6 +45,25 @@
 
 .app-toolbar-spacer { flex: 1; }
 
+.app-broadcast-btn {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-0);
+}
+.app-broadcast-btn:hover {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+.app-broadcast-btn-on {
+  border-color: var(--focus);
+  color: var(--focus);
+  background: rgba(255, 140, 0, 0.12);
+}
+
 .app-addpane { position: relative; }
 
 .app-addpane-btn {

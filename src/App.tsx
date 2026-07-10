@@ -11,6 +11,23 @@ import type { SessionSnapshot } from "./types";
 
 const MAX_PANES = 12;
 
+function BroadcastToggle() {
+  const broadcast = useStore((s) => s.broadcast);
+  const activeId = useStore((s) => s.activeWorkspaceId);
+
+  if (!activeId) return null;
+
+  return (
+    <button
+      className={`app-broadcast-btn${broadcast ? " app-broadcast-btn-on" : ""}`}
+      title="Send prompts to all panes in this workspace"
+      onClick={() => useStore.getState().toggleBroadcast()}
+    >
+      ⇶ Broadcast
+    </button>
+  );
+}
+
 function AddPaneButton() {
   const [open, setOpen] = useState(false);
   const agents = useStore((s) => s.availableAgents);
@@ -130,6 +147,7 @@ export default function App() {
               </span>
             )}
             <div className="app-toolbar-spacer" />
+            <BroadcastToggle />
             <AddPaneButton />
           </div>
           <WorkspaceGrid />

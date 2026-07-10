@@ -32,6 +32,17 @@ export async function writePty(id: string, data: string): Promise<void> {
   await invoke("write_pty", { id, data: b64encode(data) });
 }
 
+/**
+ * Send a prompt line to a TUI agent: text first, then CR after a short delay.
+ * Sending "text\r" as one chunk makes some composers (codex) treat the CR as
+ * pasted newline instead of submit.
+ */
+export async function sendPrompt(id: string, text: string): Promise<void> {
+  await writePty(id, text);
+  await new Promise((r) => setTimeout(r, 75));
+  await writePty(id, "\r");
+}
+
 export async function resizePty(id: string, cols: number, rows: number): Promise<void> {
   await invoke("resize_pty", { id, cols, rows });
 }

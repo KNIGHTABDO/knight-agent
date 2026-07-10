@@ -14,8 +14,11 @@ const STATUS_COLOR: Record<Pane["status"], string> = {
 
 export default function PaneHeader({ pane }: PaneHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [nameDraft, setNameDraft] = useState(pane.name);
   const maximizedPaneId = useStore((s) => s.maximizedPaneId);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -30,6 +33,30 @@ export default function PaneHeader({ pane }: PaneHeaderProps) {
 
   function handleCopyPath() {
     void navigator.clipboard.writeText(pane.cwd);
+    setMenuOpen(false);
+  }
+
+  function handleRename() {
+    setNameDraft(pane.name);
+    setRenaming(true);
+    setMenuOpen(false);
+  }
+
+  function commitRename() {
+    const trimmed = nameDraft.trim();
+    if (trimmed) {
+      useStore.getState().renamePane(pane.id, trimmed);
+    }
+    setRenaming(false);
+  }
+
+  function cancelRename() {
+    setNameDraft(pane.name);
+    setRenaming(false);
+  }
+
+  function handleClone() {
+    useStore.getState().addPane(pane.workspaceId, pane.agent);
     setMenuOpen(false);
   }
 
@@ -52,7 +79,30 @@ export default function PaneHeader({ pane }: PaneHeaderProps) {
           className={`pane-status-dot${pane.status === "busy" ? " pulse" : ""}`}
           style={{ background: STATUS_COLOR[pane.status] }}
         />
-        <span className="pane-header-name">{pane.name}</span>
+        {renaming ? (
+          <input
+            ref={nameInputRef}
+            type="text"
+            className="pane-header-name-input"
+            value={nameDraft}
+            autoFocus
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === "Enter") {
+                commitRename();
+              } else if (e.key === "Escape") {
+                cancelRename();
+              }
+            }}
+            onKeyUp={(e) => e.stopPropagation()}
+            onKeyPress={(e) => e.stopPropagation()}
+            onBlur={commitRename}
+          />
+        ) : (
+          <span className="pane-header-name">{pane.name}</span>
+        )}
         <span className="pane-agent-tag">{pane.agent ?? "shell"}</span>
       </div>
       <div className="pane-header-right">
@@ -67,10 +117,13 @@ export default function PaneHeader({ pane }: PaneHeaderProps) {
           </button>
           {menuOpen && (
             <div className="pane-dropdown">
+              <button type="button" className="pane-dropdown-item" onClick={handleRename}>
+                Rename
+              </button>
               <button type="button" className="pane-dropdown-item" onClick={handleCopyPath}>
                 Copy path
               </button>
-              <button type="button" className="pane-dropdown-item pane-dropdown-disabled" disabled>
+              <button type="button" className="pane-dropdown-item" onClick={handleClone}>
                 Clone agent
               </button>
               <button type="button" className="pane-dropdown-item pane-dropdown-disabled" disabled>

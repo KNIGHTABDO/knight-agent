@@ -17,6 +17,8 @@ export interface Pane {
   /** Grid span weight for resizing (fr units), default 1 */
   colWeight: number;
   rowWeight: number;
+  /** Sent prompt history, newest last, capped at 50. Serialized. */
+  history: string[];
 }
 
 export interface Workspace {

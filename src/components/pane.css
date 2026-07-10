@@ -152,11 +152,42 @@
 }
 
 /* Terminal mount */
+.pane-term-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 .pane-term-mount {
   flex: 1;
   min-height: 0;
   padding: 4px;
   background: #0d0d10;
+}
+
+.pane-restart-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 12, 0.65);
+  z-index: 5;
+}
+
+.pane-restart-btn {
+  padding: 8px 18px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pane-restart-btn:hover {
+  background: var(--red);
+  color: #0d0d10;
 }
 
 /* Status robot */
@@ -249,4 +280,24 @@
   height: 6px;
   border-radius: 50%;
   background: var(--green);
+}
+
+.pane-send-btn-broadcast {
+  color: #f5a623;
+  border-color: #f5a623;
+}
+
+.pane-header-name-input {
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  line-height: 1;
+  height: 1.4em;
+  width: 100px;
+  background: var(--bg-3);
+  color: inherit;
+  border: 1px solid var(--focus);
+  border-radius: 3px;
+  padding: 0 4px;
+  outline: none;
 }

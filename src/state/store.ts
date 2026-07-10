@@ -14,6 +14,8 @@ interface StoreState {
   focusedPaneId: string | null;
   maximizedPaneId: string | null;
   availableAgents: AgentInfo[];
+  /** When true, InputBar submits go to every pane in the active workspace. Not serialized. */
+  broadcast: boolean;
 
   addWorkspace: (name: string, path: string) => Workspace;
   removeWorkspace: (id: string) => void;
@@ -27,6 +29,9 @@ interface StoreState {
   setMaximizedPane: (id: string | null) => void;
   setPaneStatus: (id: string, status: PaneStatus) => void;
   setPaneAgent: (id: string, agent: string | null) => void;
+  renamePane: (id: string, name: string) => void;
+  pushHistory: (id: string, text: string) => void;
+  toggleBroadcast: () => void;
   setAvailableAgents: (agents: AgentInfo[]) => void;
 
   /** For grid drag-resize: adjust fr weights */
@@ -43,6 +48,7 @@ export const useStore = create<StoreState>((set, get) => ({
   focusedPaneId: null,
   maximizedPaneId: null,
   availableAgents: [],
+  broadcast: false,
 
   addWorkspace: (name, path) => {
     const ws: Workspace = { id: newId("ws"), name, path, hasActivity: false };
@@ -105,6 +111,7 @@ export const useStore = create<StoreState>((set, get) => ({
       status: "idle",
       colWeight: 1,
       rowWeight: 1,
+      history: [],
     };
     set((st) => ({ panes: [...st.panes, pane], focusedPaneId: pane.id }));
     return pane;
@@ -132,6 +139,20 @@ export const useStore = create<StoreState>((set, get) => ({
 
   setAvailableAgents: (agents) => set({ availableAgents: agents }),
 
+  renamePane: (id, name) =>
+    set((s) => ({
+      panes: s.panes.map((p) => (p.id === id ? { ...p, name } : p)),
+    })),
+
+  pushHistory: (id, text) =>
+    set((s) => ({
+      panes: s.panes.map((p) =>
+        p.id === id ? { ...p, history: [...p.history, text].slice(-50) } : p
+      ),
+    })),
+
+  toggleBroadcast: () => set((s) => ({ broadcast: !s.broadcast })),
+
   setPaneWeights: (id, colWeight, rowWeight) =>
     set((s) => ({
       panes: s.panes.map((p) => (p.id === id ? { ...p, colWeight, rowWeight } : p)),
@@ -149,7 +170,11 @@ export const useStore = create<StoreState>((set, get) => ({
   hydrate: (snap) =>
     set({
       workspaces: snap.workspaces,
-      panes: snap.panes.map((p) => ({ ...p, status: "idle" as PaneStatus })),
+      panes: snap.panes.map((p) => ({
+        ...p,
+        history: p.history ?? [],
+        status: "idle" as PaneStatus,
+      })),
       activeWorkspaceId: snap.activeWorkspaceId ?? snap.workspaces[0]?.id ?? null,
     }),
 }));
