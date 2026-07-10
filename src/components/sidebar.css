@@ -1,0 +1,170 @@
+.sb-container {
+  width: 230px;
+  min-width: 230px;
+  height: 100%;
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 8px;
+}
+
+.sb-label {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.sb-add-btn {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.sb-add-btn:hover {
+  background: var(--bg-3);
+  color: var(--text-0);
+}
+
+.sb-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: var(--bg-2);
+}
+
+.sb-item:hover {
+  background: var(--bg-3);
+}
+
+.sb-item.active {
+  border: 1px solid var(--focus);
+  box-shadow: 0 0 10px var(--focus-glow);
+}
+
+.sb-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--focus);
+}
+
+.sb-icon {
+  flex-shrink: 0;
+  color: var(--text-1);
+}
+
+.sb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-0);
+}
+
+.sb-badge {
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--text-1);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-badge.sb-badge-active {
+  background: var(--green);
+  color: #0a0a0c;
+}
+
+.sb-badge.sb-badge-activity {
+  background: var(--blue);
+  color: #0a0a0c;
+}
+
+.sb-close {
+  flex-shrink: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.sb-item:hover .sb-close {
+  display: flex;
+}
+
+.sb-close:hover {
+  background: var(--bg-1);
+  color: var(--red);
+}
+
+.sb-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.sb-empty-create {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  color: var(--text-0);
+  font-size: 12px;
+}
+
+.sb-empty-create:hover {
+  background: var(--bg-3);
+}
